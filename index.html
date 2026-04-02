@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        
+        .container{
+            border: 2px solid black;
+            min-height: 40vh;
+            height: auto;
+            max-height: 80vh;
+            overflow-y: auto;
+            min-width: 50vh;
+            width: auto;
+            max-width: 70vw;
+            padding: 15px;
+            border-radius: 20px;
+
+        }
+
+        h1{
+            display: flex;
+            justify-content: center;
+            font-size: 40px;  
+            background: linear-gradient(90deg, rgb(141, 131, 131), rgb(214, 208, 198), rgb(192, 192, 29), green, blue, purple);
+            -webkit-background-clip: text;
+            color: transparent;
+        } 
+
+        input{
+            font-size: 20px;
+            border-radius: 20px;
+            padding: 6px;
+        }
+
+        .input-box {
+          display: flex;      
+          gap: 10px; 
+          margin: 0 10px 0 10px;           
+        }
+        
+        #userinput {
+          flex: 1;           
+          padding: 10px;
+        }
+
+        button{
+            font-size: 20px;
+            border-radius: 20px;
+            padding: 10px 20px;
+        }
+        #output{
+            font-size: 24px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ai Joke Generator </h1>
+        
+        <div class="input-box">
+
+           <input type="text" id="userinput" placeholder="Ask here.....">
+   
+           <button id="askBtn">Ask</button>
+        </div>
+
+        <div id="output">Answer is here</div>
+
+    </div>
+
+
+    <script>
+        const btn = document.getElementById("askBtn");
+        const input = document.getElementById("userinput");
+        const output = document.getElementById("output");
+
+        const API_KEY = "AIzaSyCWRxMTbVlQyuciiNj9O1FHSIl1Ei-jJhs";
+        
+        btn.onclick = async function () {
+          let userText = input.value;
+        
+          if (userText === "") {
+            output.innerText = "Pehle kuch likh bhai 😅";
+            return;
+          }
+        
+          output.innerText = "Thinking... 🤔";
+        
+          try {
+            let response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${API_KEY}`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                contents: [
+                  {
+                    parts: [{ text: userText + " (give a funny joke 😂)" }]
+                  }
+                ]
+              })
+            });
+        
+            let data = await response.json();
+        
+            console.log(data); // debug ke liye
+        
+            let result = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        
+            output.innerText = result || "Kuch galat ho gaya 😢";
+        
+          } catch (error) {
+            output.innerText = "Error aa gaya bhai 😢";
+            console.error(error);
+          }
+        };
+        
+    </script>
+</body>
+</html>
